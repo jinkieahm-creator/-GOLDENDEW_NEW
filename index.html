@@ -16,6 +16,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="script/js.js" defer></script>
+  <!-- three.js (3D 선물 상자) : 불러오지 못해도 사이트는 그대로 동작합니다 -->
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+  <script type="module" src="script/three-fun.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -35,7 +38,7 @@
     <nav class="gnb" id="gnb" aria-label="주요 메뉴">
       <ul>
         <li><a href="#product">쥬얼리</a></li>
-        <li><a href="#forever">FOR YOU</a></li>
+        <li><a href="#gift">FOR YOU</a></li>
         <li><a href="#today">OUTLET</a></li>
         <li><a href="#look">룩북</a></li>
         <li><a href="#benefit">이벤트</a></li>
@@ -98,6 +101,39 @@
         <li><a href="#forever"><span class="cat-img"><img src="img/category/ring.jpg" alt="" loading="lazy" width="900" height="900"></span><b>반지</b></a></li>
         <li><a href="#forever"><span class="cat-img"><img src="img/category/bracelet.jpg" alt="" loading="lazy" width="900" height="900"></span><b>팔찌</b></a></li>
       </ul>
+    </div>
+  </section>
+
+  <!-- GIFT FINDER (신규) : 3D 선물 상자 -->
+  <section class="gift" id="gift" aria-labelledby="giftTitle">
+    <div class="wrap gift-in">
+      <header class="gift-head">
+        <p class="gift-eyebrow">GIFT FINDER</p>
+        <h2 class="split" id="giftTitle">Open Your Gift</h2>
+        <p class="rv">누구에게, 어느 정도의 마음을 전하고 싶나요?<br>두 가지만 고르면 골든듀가 선물 상자를 열어 드려요.</p>
+      </header>
+      <div class="gift-stage" id="giftStage">
+        <canvas id="giftCanvas" aria-hidden="true"></canvas>
+        <div class="gift-flat" aria-hidden="true"><i></i></div>
+        <article class="gift-card" id="giftCard" hidden aria-live="polite">
+          <div class="gc-img"><img src="" alt="" width="800" height="800"></div>
+          <div class="gc-body">
+            <span class="gc-tag"></span>
+            <h3 class="gc-name"></h3>
+            <p class="gc-price"></p>
+            <p class="gc-msg"></p>
+            <div class="gc-btns"><button type="button" id="gcWish">♥ 위시리스트 담기</button><button type="button" id="gcAgain">다시 고르기</button></div>
+          </div>
+        </article>
+      </div>
+      <div class="gift-form rv" id="giftForm">
+        <div class="gq"><p class="gq-t"><b>01</b>누구에게 선물하나요?</p>
+          <div class="chips" role="radiogroup" aria-label="받는 사람" data-q="who"><button type="button" role="radio" aria-checked="true" data-v="love">연인에게</button><button type="button" role="radio" aria-checked="false" data-v="mom">엄마에게</button><button type="button" role="radio" aria-checked="false" data-v="friend">친구에게</button><button type="button" role="radio" aria-checked="false" data-v="me">나에게</button></div></div>
+        <div class="gq"><p class="gq-t"><b>02</b>예산은 어느 정도인가요?</p>
+          <div class="chips" role="radiogroup" aria-label="예산" data-q="budget"><button type="button" role="radio" aria-checked="false" data-v="low">100만원 미만</button><button type="button" role="radio" aria-checked="true" data-v="mid">100–300만원</button><button type="button" role="radio" aria-checked="false" data-v="high">300만원 이상</button></div></div>
+        <button type="button" class="gift-open" id="giftOpen">선물 상자 열기</button>
+        <p class="gift-hint">상자를 직접 눌러도 열려요</p>
+      </div>
     </div>
   </section>
 

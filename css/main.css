@@ -296,3 +296,69 @@ svg{ display:block; }
 @media (prefers-reduced-motion:reduce){
   *{ animation:none !important; transition:none !important; scroll-behavior:auto !important; }
 }
+
+/* =========================================================
+   FUN LAYER — three.js GIFT FINDER · 날아가는 하트
+   (script/three-fun.js 가 3D 를 준비하면 html 에 .has-3d 가 붙습니다)
+   ========================================================= */
+.burst.fly{ z-index:360; width:24px; height:24px; margin:-12px 0 0 -12px; filter:drop-shadow(0 4px 8px rgba(232,80,138,.35)); }
+
+/* GIFT FINDER */
+.gift{ position:relative; overflow:hidden; padding:clamp(64px,8vw,120px) 0; background:radial-gradient(120% 90% at 75% 40%,#fff 0,#f4f1fb 45%,#e9e2fb 100%); }
+.gift::before{ content:""; position:absolute; inset:0; background:repeating-linear-gradient(115deg,transparent 0 60px,rgba(255,255,255,.35) 60px 61px); pointer-events:none; }
+.gift-in{ position:relative; display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); grid-template-areas:"head stage" "form stage"; column-gap:clamp(30px,5vw,80px); align-items:center; }
+.gift-head{ grid-area:head; align-self:end; }
+.gift-eyebrow{ font-size:12px; letter-spacing:.3em; color:var(--purple); font-weight:500; }
+.gift-head h2{ margin-top:10px; font-size:clamp(32px,4vw,56px); font-weight:700; letter-spacing:-.03em; line-height:1.1; color:var(--purple); }
+.gift-head p.rv{ margin-top:16px; font-size:15px; line-height:1.75; color:#5f5872; font-weight:300; }
+.gift-form{ grid-area:form; align-self:start; margin-top:clamp(24px,3vw,40px); }
+.gq + .gq{ margin-top:22px; }
+.gq-t{ font-size:14px; font-weight:500; margin-bottom:12px; display:flex; gap:10px; align-items:center; }
+.gq-t b{ font-size:11px; letter-spacing:.1em; color:#fff; background:var(--purple); border-radius:20px; padding:2px 9px; font-weight:500; }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.chips button{ min-height:42px; padding:0 18px; border-radius:30px; border:1px solid #cfc5ea; background:rgba(255,255,255,.75); font-size:14px; color:#4a4360; transition:background .3s,color .3s,border-color .3s,box-shadow .3s; }
+.chips button:hover{ border-color:var(--purple); }
+.chips button[aria-checked="true"]{ background:var(--purple); border-color:var(--purple); color:#fff; box-shadow:0 8px 20px rgba(96,61,125,.25); }
+.gift-open{ position:relative; overflow:hidden; margin-top:32px; min-height:56px; padding:0 38px; border-radius:40px; background:linear-gradient(135deg,#7a55a0,var(--purple)); color:#fff; font-size:16px; font-weight:500; letter-spacing:.02em; box-shadow:0 14px 30px rgba(96,61,125,.3); transition:transform .3s var(--ease),box-shadow .3s,opacity .3s; }
+.gift-open::after{ content:""; position:absolute; inset:0; background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%); transform:translateX(-120%); animation:giftShine 3.2s ease-in-out infinite; }
+.gift-open:hover{ transform:translateY(-3px); box-shadow:0 18px 36px rgba(96,61,125,.36); }
+.gift-open:disabled{ opacity:.6; cursor:wait; transform:none; }
+@keyframes giftShine{ 0%,55%{ transform:translateX(-120%); } 100%{ transform:translateX(120%); } }
+.gift-hint{ margin-top:12px; font-size:12px; color:#8d86a3; }
+.gift-stage{ grid-area:stage; position:relative; width:100%; aspect-ratio:1/1; max-height:640px; }
+.gift-stage canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; cursor:pointer; touch-action:pan-y; }
+.gift-stage.is-hover canvas{ cursor:pointer; }
+/* 3D 를 못 쓸 때 보이는 평면 상자 */
+.gift-flat{ position:absolute; left:50%; top:52%; width:44%; aspect-ratio:1/1; transform:translate(-50%,-50%); background:#cfc2ff; border-radius:6px; box-shadow:0 30px 50px rgba(96,61,125,.2); }
+.gift-flat::before,.gift-flat::after{ content:""; position:absolute; background:#a68af0; }
+.gift-flat::before{ left:42%; width:16%; top:0; bottom:0; }
+.gift-flat::after{ top:42%; height:16%; left:0; right:0; }
+.has-3d .gift-flat{ display:none; }
+.gift-card{ text-align:left; position:absolute; z-index:3; left:50%; top:50%; width:min(380px,88%); margin:0; translate:-50% -50%; display:grid; grid-template-columns:130px 1fr; gap:18px; padding:18px; background:rgba(255,255,255,.94); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-radius:18px; box-shadow:0 30px 60px rgba(70,40,110,.22),0 0 0 1px rgba(96,61,125,.08); }
+.gift-card[hidden]{ display:none; }
+.gc-img{ aspect-ratio:1/1; background:#fff; border-radius:12px; overflow:hidden; }
+.gc-img img{ width:100%; height:100%; object-fit:contain; }
+.gc-tag{ display:inline-block; font-size:11px; color:var(--purple); background:var(--lav-bg); border-radius:20px; padding:3px 10px; }
+.gc-name{ margin-top:10px; font-size:15px; font-weight:500; line-height:1.4; }
+.gc-price{ margin-top:4px; font-size:16px; font-weight:700; }
+.gc-msg{ margin-top:8px; font-size:12px; line-height:1.6; color:#6b6584; font-weight:300; }
+.gc-btns{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.gc-btns button{ min-height:34px; padding:0 14px; border-radius:20px; font-size:12px; border:1px solid #d7cfee; transition:background .3s,color .3s; }
+.gc-btns button:first-child{ background:var(--purple); border-color:var(--purple); color:#fff; }
+.gc-btns button:hover{ border-color:var(--purple); }
+
+@media (max-width:1024px){
+  .gift-in{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+}
+@media (max-width:820px){
+  .gift-in{ grid-template-columns:1fr; grid-template-areas:"head" "stage" "form"; text-align:center; }
+  .gift-head p.rv{ font-size:14px; }
+  .gift-stage{ width:min(100%,460px); margin:10px auto 0; }
+  .gift-form{ margin-top:10px; }
+  .gq-t,.chips{ justify-content:center; }
+  .gift-open{ width:100%; max-width:360px; }
+}
+@media (max-width:420px){
+  .gift-card{ grid-template-columns:96px 1fr; gap:12px; padding:14px; }
+  .gc-name{ font-size:14px; }
+}

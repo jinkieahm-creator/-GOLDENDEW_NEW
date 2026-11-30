@@ -57,6 +57,9 @@
     P('티어드롭 펜던트(체인제외)', 790000, 'pendant-04', 'necklace')
   ];
   var won = function (v) { return v.toLocaleString('ko-KR') + '원'; };
+  // three.js 모듈(script/three-fun.js)과 같이 쓰는 공용 객체
+  var GD = window.GD = window.GD || {};
+  GD.introDone = false;
 
   /* ===== 2. 카드 렌더 · 탭 · 레일 ===== */
   function card(it, i, rank) {
@@ -140,18 +143,40 @@
     c.classList.toggle('is-wished', on);
     var h = $('.heart', c);
     h.setAttribute('aria-pressed', String(on));
-    wished += on ? 1 : -1;
+    var r = h.getBoundingClientRect();
+    if (on) {
+      burst(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
+      if (anim) g.fromTo(h, { scale: 0.4 }, { scale: 1, duration: 0.9, ease: 'elastic.out(1,0.4)', clearProps: 'transform' });
+      flyHeart(r.left + r.width / 2, r.top + r.height / 2, function () { setWish(1); });
+    } else setWish(-1);
+  });
+
+  // 위시 개수 갱신
+  function setWish(d) {
+    wished = Math.max(0, wished + d);
     wishCount.hidden = wished < 1;
     wishCount.textContent = wished;
-    if (on) {
-      var r = h.getBoundingClientRect();
-      burst(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
-      if (anim) {
-        g.fromTo(h, { scale: 0.4 }, { scale: 1, duration: 0.9, ease: 'elastic.out(1,0.4)', clearProps: 'transform' });
-        g.fromTo(wishCount, { scale: 1.9 }, { scale: 1, duration: 0.6, ease: 'back.out(3)', clearProps: 'transform' });
-      }
-    }
-  });
+    if (d > 0 && anim) g.fromTo(wishCount, { scale: 1.9 }, { scale: 1, duration: 0.6, ease: 'back.out(3)', clearProps: 'transform' });
+  }
+  // 하트가 포물선을 그리며 상단 가방 아이콘으로 날아감
+  function flyHeart(x, y, done) {
+    var bag = wishCount.parentNode;
+    if (!anim) { done(); return; }
+    if (typeof hidden !== 'undefined' && hidden) { hidden = false; g.to(header, { yPercent: 0, duration: 0.35, overwrite: 'auto' }); }
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('class', 'burst fly'); s.setAttribute('viewBox', '0 0 24 24');
+    s.innerHTML = '<use href="#i-heart"/>';
+    document.body.appendChild(s);
+    var t = bag.getBoundingClientRect(), tx = t.left + t.width / 2, ty = t.top + t.height / 2;
+    var tl = g.timeline({ onComplete: function () { s.remove(); done(); g.fromTo(bag, { rotation: -14 }, { rotation: 0, duration: 0.7, ease: 'elastic.out(1,0.35)', clearProps: 'transform' }); } });
+    tl.set(s, { x: x, y: y, scale: 0.4 })
+      .to(s, { scale: 1.6, duration: 0.25, ease: 'back.out(3)' })
+      .to(s, { x: tx, duration: 0.75, ease: 'power1.inOut' }, 0.15)
+      .to(s, { y: Math.min(y, ty) - 120, duration: 0.32, ease: 'power2.out' }, 0.15)
+      .to(s, { y: ty, duration: 0.43, ease: 'power2.in' }, 0.47)
+      .to(s, { scale: 0.5, rotation: 20, duration: 0.3, ease: 'power2.in' }, 0.6);
+  }
+  GD.wish = function (x, y) { burst(x, y); flyHeart(x, y, function () { setWish(1); }); };
 
   /* ===== 4. 헤더 · 모바일 메뉴 · 진행 막대 ===== */
   var header = $('#header'), burger = $('#burger'), gnb = $('#gnb'), progress = $('#progress');
@@ -351,7 +376,85 @@
     paint();
   }
 
-  if (!anim) { runTimer(); return; }   // GSAP 없음 → 기본 기능만
+  // 5-6 GIFT FINDER : 받는 사람 + 예산 → 선물 상자 열기 → 추천 상품
+  //  3D 상자는 three-fun.js 가 GD.giftBox 로 등록합니다. (없으면 카드만 바로 보여 줌)
+  (function () {
+    var form = $('#giftForm'), btn = $('#giftOpen'), card = $('#giftCard'), stage = $('#giftStage');
+    if (!form || !btn || !card) return;
+    var pool = [], seen = {};
+    [best, fresh, love, today].forEach(function (l) { l.forEach(function (it) { if (!seen[it.img]) { seen[it.img] = 1; pool.push(it); } }); });
+    var PREF = { love: ['ring', 'necklace', 'earring', 'bracelet'], mom: ['necklace', 'bracelet', 'earring', 'ring'], friend: ['earring', 'bracelet', 'necklace', 'ring'], me: ['ring', 'earring', 'necklace', 'bracelet'] };
+    var WHO = { love: '연인에게', mom: '엄마에게', friend: '친구에게', me: '나에게' };
+    var MSG = { love: '오래 기억될 약속처럼, 매일 곁에서 빛날 선물', mom: '고마운 마음을 가장 가까이에서 전하는 선물', friend: '부담은 덜고 마음은 크게, 특별한 날의 선물', me: '수고한 나에게 건네는 반짝이는 칭찬' };
+    var BUD = { low: [0, 999999, '100만원 미만'], mid: [1000000, 2999999, '100–300만원'], high: [3000000, 1e12, '300만원 이상'] };
+    var TYPE = { ring: '반지', necklace: '목걸이', earring: '귀걸이', bracelet: '팔찌' };
+    var state = { who: 'love', budget: 'mid' }, last = null, busy = false, current = null;
+
+    $$('.chips', form).forEach(function (box) {
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        $$('button', box).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
+        state[box.getAttribute('data-q')] = b.getAttribute('data-v');
+        if (anim) g.fromTo(b, { scale: 0.9 }, { scale: 1, duration: 0.5, ease: 'back.out(3)', clearProps: 'transform' });
+        if (!card.hidden) reset();
+      });
+    });
+
+    function pick() {
+      var r = BUD[state.budget], pref = PREF[state.who];
+      var inRange = pool.filter(function (it) { return it.p >= r[0] && it.p <= r[1]; });
+      if (!inRange.length) inRange = pool.slice().sort(function (a, b) { return Math.abs(a.p - r[0]) - Math.abs(b.p - r[0]); }).slice(0, 4);
+      for (var i = 0; i < pref.length; i++) {
+        var c = inRange.filter(function (it) { return it.t === pref[i] && it !== last; });
+        if (c.length) return c[Math.floor(Math.random() * c.length)];
+      }
+      return inRange[Math.floor(Math.random() * inRange.length)];
+    }
+    function fill(it) {
+      $('img', card).src = it.img; $('img', card).alt = it.n;
+      $('.gc-tag', card).textContent = WHO[state.who] + ' · ' + BUD[state.budget][2] + ' · ' + (TYPE[it.t] || '');
+      $('.gc-name', card).textContent = it.n;
+      $('.gc-price', card).textContent = won(it.p);
+      $('.gc-msg', card).textContent = MSG[state.who];
+    }
+    function showCard() {
+      card.hidden = false;
+      btn.textContent = '다른 선물 열어 보기';
+      if (anim) g.fromTo(card, { y: 90, scale: 0.82, opacity: 0, rotation: -4 }, { y: 0, scale: 1, opacity: 1, rotation: 0, duration: 0.9, ease: 'back.out(1.6)', clearProps: 'transform,opacity' });
+      busy = false; btn.disabled = false;
+    }
+    function open() {
+      if (busy) return;
+      if (!card.hidden) { reset(open); return; }
+      busy = true; btn.disabled = true;
+      current = pick(); last = current; fill(current);
+      new Image().src = current.img;
+      if (window.innerWidth <= 820 && stage.getBoundingClientRect().top < 60) {
+        var y = stage.getBoundingClientRect().top + window.pageYOffset - 80;
+        if (lenis) lenis.scrollTo(y, { duration: 0.8 }); else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+      }
+      if (GD.giftBox && !reduce) GD.giftBox.open().then(showCard); else showCard();
+    }
+    function reset(then) {
+      var finish = function () { card.hidden = true; btn.textContent = '선물 상자 열기'; if (then) then(); };
+      if (anim && !card.hidden) g.to(card, { y: 40, opacity: 0, scale: 0.9, duration: 0.3, ease: 'power2.in', onComplete: function () {
+        if (GD.giftBox && !reduce) { card.hidden = true; GD.giftBox.reset().then(finish); } else finish();
+      } });
+      else { if (GD.giftBox) GD.giftBox.reset(true); finish(); }
+    }
+    btn.addEventListener('click', open);
+    GD.openGift = open;
+    $('#gcAgain', card).addEventListener('click', function () { reset(); });
+    $('#gcWish', card).addEventListener('click', function (e) {
+      var r = e.currentTarget.getBoundingClientRect();
+      GD.wish(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
+      e.currentTarget.disabled = true; e.currentTarget.textContent = '♥ 담았어요';
+      setTimeout(function (b) { b.disabled = false; b.textContent = '♥ 위시리스트 담기'; }.bind(null, e.currentTarget), 1600);
+    });
+  })();
+
+  function introDone() { GD.introDone = true; window.dispatchEvent(new Event('gd:intro')); }
+  if (!anim) { runTimer(); introDone(); return; }   // GSAP 없음 → 기본 기능만
 
   /* ===== 6. GSAP 연출 ===== */
   // 6-0-a 부드러운 휠 스크롤 (Lenis) : 마우스 휠의 '뚝뚝' 끊기는 스크롤을 매끄럽게 만들고,
@@ -372,6 +475,7 @@
   document.body.appendChild(loader);
   document.documentElement.style.overflow = 'hidden';
   var intro = g.timeline({ onComplete: function () { loader.remove(); document.documentElement.style.overflow = ''; if (lenis) lenis.start(); runTimer(); if (ST) ST.refresh(); } });
+  intro.call(introDone, null, 2.1);
   intro.from('.loader img', { opacity: 0, y: 14, duration: 0.8, ease: 'power3.out' })
     .from('.loader i', { scaleX: 0, duration: 1, ease: 'power2.inOut' }, 0.2)
     .to('.loader', { yPercent: -100, duration: 1, ease: 'power4.inOut', delay: 0.2 })
